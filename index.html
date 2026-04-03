@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>RE-COIN Admin Panel | ZISWAF Management System + 8 Asnaf</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #00b894;
+            --secondary: #00cec9;
+            --dark: #2d3436;
+            --gold: #fdcb6e;
+            --danger: #ff7675;
+            --info: #0984e3;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --gray: #95a5a6;
+            --light-bg: #f8f9fa;
+            --carbon: #2ecc71;
+            --fakir: #636e72;
+            --miskin: #e84393;
+            --amil: #6c5ce7;
+            --muallaf: #00cec9;
+            --riqab: #d63031;
+            --gharim: #fdcb6e;
+            --fisabilillah: #00b894;
+            --ibnusabil: #0984e3;
+        }
+        
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+        
+        #login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: linear-gradient(135deg, #00b894 0%, #0984e3 100%);
+        }
+        
+        .login-card {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .logo-admin {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            border-radius: 50px;
+            overflow: hidden;
+            background: #f1f2f6;
+            border: 3px solid var(--primary);
+        }
+        
+        .logo-admin img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .admin-badge {
+            background: var(--dark);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        #dashboard-page {
+            display: none;
+        }
+        
+        .navbar {
+            background: white;
+            color: var(--dark);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+        
+        .navbar h1 i {
+            font-size: 2rem;
+        }
+        
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .btn-logout {
+            background: none;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-logout:hover {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .stat-card.carbon-card {
+            border-left-color: var(--carbon);
+            background: linear-gradient(135deg, #ffffff 0%, #f0fff4 100%);
+        }
+        
+        .stat-card.ziswaf-card {
+            border-left-color: var(--sedekah);
+            background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 100%);
+        }
+        
+        .stat-card .stat-icon {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-card.carbon-card .stat-icon {
+            color: var(--carbon);
+        }
+        
+        .stat-card.ziswaf-card .stat-icon {
+            color: var(--sedekah);
+        }
+        
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .sub-value {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #eee;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            display: none;
+        }
+        
+        .panel.active {
+            display: block;
+        }
+        
+        .panel h2 {
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f2f5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel h2 i {
+            color: var(--primary);
+        }
+        
+        /* ASNAF GRID */
+        .asnaf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .asnaf-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .asnaf-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .asnaf-card.fakir { border-left-color: var(--fakir); }
+        .asnaf-card.miskin { border-left-color: var(--miskin); }
+        .asnaf-card.amil { border-left-color: var(--amil); }
+        .asnaf-card.muallaf { border-left-color: var(--muallaf); }
+        .asnaf-card.riqab { border-left-color: var(--riqab); }
+        .asnaf-card.gharim { border-left-color: var(--gharim); }
+        .asnaf-card.fisabilillah { border-left-color: var(--fisabilillah); }
+        .asnaf-card.ibnusabil { border-left-color: var(--ibnusabil); }
+        
+        .asnaf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .asnaf-icon {
+            font-size: 2rem;
+        }
+        
+        .asnaf-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .asnaf-desc {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+        
+        .asnaf-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 0.8rem 0;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .asnaf-donatur {
+            font-size: 0.9rem;
+        }
+        
+        .asnaf-donatur i {
+            color: var(--primary);
+        }
+        
+        .asnaf-total {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .asnaf-progress {
+            margin-top: 0.8rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        .btn-distribute {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        
+        .btn-distribute:hover {
+            background: var(--secondary);
+        }
+        
+        /* Donation List */
+        .donation-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .donation-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .donation-user {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .donation-amount {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .donation-category {
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-fakir { background: #636e72; color: white; }
+        .badge-miskin { background: #e84393; color: white; }
+        .badge-amil { background: #6c5ce7; color: white; }
+        .badge-muallaf { background: #00cec9; color: white; }
+        .badge-riqab { background: #d63031; color: white; }
+        .badge-gharim { background: #fdcb6e; color: #333; }
+        .badge-fisabilillah { background: #00b894; color: white; }
+        .badge-ibnusabil { background: #0984e3; color: white; }
+        
+        .table-container {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid #ecf0f1;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--light-bg);
+            color: #555;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .badge-secondary {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .rupiah {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .machine-grid, .merchant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .machine-card, .merchant-card {
+            background: var(--light-bg);
+            border-radius: 16px;
+            padding: 1.2rem;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-info { background: var(--info); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-carbon { background: var(--carbon); color: white; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+        
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .refresh-btn {
+            background: var(--info);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-left: 4px solid var(--primary);
+            z-index: 9999;
+            animation: slideIn 0.3s;
+        }
+        
+        .notification.warning {
+            border-left-color: var(--danger);
+            background: #ffe8e8;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .loading i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .summary-card {
+            background: var(--light-bg);
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .utility-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .asnaf-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="notification"></div>
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page">
+        <div class="login-card">
+            <div class="logo-admin">
+                <img src="https://blogger.googleusercontent.com/img/a/AVvXsEjgjxOIVDPz5ZSArOCO_gzGumxmP87KZYIpCHU6R7M6qwMJA_XIiArURexEySHx4r9xZwj60feen8IB3PCcIZ7ydrnJUfkPXoJ4lvKHw_ZtiKtAyiBoUQXaFRYHV6mcf_7l9oS_PywQUvNMYzfv5F8MQ9yDUACJIrw-TLwktfOOEkHPIJ96OW3eiCORrCy8" 
+                     alt="RE-COIN Logo"
+                     onerror="this.src='https://via.placeholder.com/120x120/00b894/ffffff?text=RC'">
+            </div>
+            <h2 style="text-align: center; margin-bottom: 5px;">RE-COIN Admin</h2>
+            <span class="admin-badge" style="display: block; text-align: center; margin: 0 auto 20px;">Panel Administrator | ZISWAF Management</span>
+            <div id="login-form">
+                <input type="text" id="admin-username" placeholder="Username" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #ecf0f1; border-radius: 12px;" value="admin">
+                <input type="password" id="admin-password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #ecf0f1; border-radius: 12px;" value="admin123">
+                <button class="btn-primary" style="width: 100%; padding: 14px;" onclick="adminLogin()">MASUK</button>
+            </div>
+            <div class="info-box" style="margin-top: 20px; padding: 12px; background: #e8f8f5; border-radius: 16px; font-size: 13px;">
+                <i class="fas fa-shield-alt"></i> Hanya untuk administrator. Akses tidak sah akan ditindak.
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard-page">
+        <div class="navbar">
+            <h1><i class="fas fa-crown"></i> RE-COIN Admin Panel | ZISWAF</h1>
+            <div class="admin-profile">
+                <div class="admin-avatar" id="admin-avatar">A</div>
+                <button class="btn-logout" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="label">Total Users</div><div class="value" id="totalUsers">0</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-store"></i></div><div class="label">Total Merchant</div><div class="value" id="totalMerchants">0</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-hand-holding-heart"></i></div><div class="label">Total Donasi</div><div class="value" id="totalDonasi">Rp 0</div></div>
+                <div class="stat-card"><div class="stat-icon"><i class="fas fa-users-between"></i></div><div class="label">Total Donatur</div><div class="value" id="totalDonatur">0</div></div>
+                <div class="stat-card ziswaf-card"><div class="stat-icon"><i class="fas fa-people-arrows"></i></div><div class="label">Total Mustahik</div><div class="value" id="totalMustahik">0</div></div>
+                <div class="stat-card ziswaf-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="label">Dana Tersalurkan</div><div class="value" id="totalTersalurkan">Rp 0</div></div>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn" onclick="showPanel('dashboard')"><i class="fas fa-chart-pie"></i> Dashboard</button>
+                <button class="tab-btn active" onclick="showPanel('sedekah')"><i class="fas fa-hand-holding-heart"></i> ZISWAF | 8 Asnaf</button>
+                <button class="tab-btn" onclick="showPanel('donations')"><i class="fas fa-history"></i> Riwayat Donasi</button>
+                <button class="tab-btn" onclick="showPanel('distributions')"><i class="fas fa-truck"></i> Distribusi</button>
+                <button class="tab-btn" onclick="showPanel('machines')"><i class="fas fa-microchip"></i> Mesin</button>
+                <button class="tab-btn" onclick="showPanel('merchants')"><i class="fas fa-store"></i> Merchants</button>
+                <button class="tab-btn" onclick="showPanel('users')"><i class="fas fa-users"></i> Users</button>
+            </div>
+            
+            <!-- DASHBOARD PANEL -->
+            <div id="dashboardPanel" class="panel">
+                <h2><i class="fas fa-chart-pie"></i> Ringkasan Dashboard</h2>
+                <div class="chart-container"><h3><i class="fas fa-chart-pie"></i> Distribusi Donasi per Asnaf</h3><div class="chart-wrapper"><canvas id="asnafChart"></canvas></div></div>
+                <div class="chart-container"><h3><i class="fas fa-chart-line"></i> Tren Donasi Bulanan</h3><div class="chart-wrapper"><canvas id="donasiTrendChart"></canvas></div></div>
+            </div>
+            
+            <!-- ZISWAF / 8 ASNAF PANEL -->
+            <div id="sedekahPanel" class="panel active">
+                <h2><i class="fas fa-hand-holding-heart"></i> ZISWAF Management | 8 Golongan Penerima (Asnaf)</h2>
+                <div class="utility-buttons">
+                    <button class="btn-primary" onclick="showTambahMustahikModal()"><i class="fas fa-user-plus"></i> Tambah Mustahik</button>
+                    <button class="btn-success" onclick="exportZISWAFReport()"><i class="fas fa-file-pdf"></i> Export Laporan</button>
+                    <button class="btn-info" onclick="refreshSedekahData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+                
+                <div class="asnaf-grid" id="asnafGrid">
+                    <!-- Akan diisi JavaScript -->
+                </div>
+            </div>
+            
+            <!-- DONATIONS PANEL -->
+            <div id="donationsPanel" class="panel">
+                <h2><i class="fas fa-history"></i> Riwayat Donasi Masuk</h2>
+                <div class="summary-card">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <div class="summary-item"><span><i class="fas fa-hand-holding-heart"></i> Total Donasi:</span><span class="rupiah" id="donasiTotalAmount">Rp 0</span></div>
+                        <div class="summary-item"><span><i class="fas fa-users"></i> Total Donatur:</span><span id="donasiTotalDonatur">0</span></div>
+                        <div class="summary-item"><span><i class="fas fa-calendar"></i> Total Transaksi:</span><span id="donasiTotalEvents">0</span></div>
+                    </div>
+                </div>
+                <div class="filters">
+                    <input type="text" id="searchDonasi" placeholder="Cari user..." onkeyup="filterDonasi()">
+                    <select id="filterDonasiAsnaf" onchange="filterDonasi()">
+                        <option value="all">📋 Semua Kategori</option>
+                        <option value="fakir">😔 Fakir</option>
+                        <option value="miskin">😟 Miskin</option>
+                        <option value="amil">👨‍💼 Amil</option>
+                        <option value="muallaf">🕌 Muallaf</option>
+                        <option value="riqab">🔓 Riqab</option>
+                        <option value="gharim">💳 Gharim</option>
+                        <option value="fisabilillah">⚔️ Fisabilillah</option>
+                        <option value="ibnusabil">🚶 Ibnu Sabil</option>
+                    </select>
+                    <div class="date-range">
+                        <input type="date" id="donasiStartDate" onchange="filterDonasi()">
+                        <span>s/d</span>
+                        <input type="date" id="donasiEndDate" onchange="filterDonasi()">
+                    </div>
+                    <button class="btn btn-sm btn-info" onclick="resetDonasiFilter()">Reset</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>User</th>
+                                <th>Kategori Asnaf</th>
+                                <th>Nominal</th>
+                                <th>Doa/Niat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donationsList"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- DISTRIBUTIONS PANEL -->
+            <div id="distributionsPanel" class="panel">
+                <h2><i class="fas fa-truck"></i> Distribusi Dana ke Mustahik</h2>
+                <div class="filters">
+                    <select id="filterDistribusiAsnaf" onchange="loadDistributions()">
+                        <option value="all">📋 Semua Asnaf</option>
+                        <option value="fakir">😔 Fakir</option>
+                        <option value="miskin">😟 Miskin</option>
+                        <option value="amil">👨‍💼 Amil</option>
+                        <option value="muallaf">🕌 Muallaf</option>
+                        <option value="riqab">🔓 Riqab</option>
+                        <option value="gharim">💳 Gharim</option>
+                        <option value="fisabilillah">⚔️ Fisabilillah</option>
+                        <option value="ibnusabil">🚶 Ibnu Sabil</option>
+                    </select>
+                    <button class="btn-success" onclick="exportDistribusiPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama Mustahik</th>
+                                <th>Kategori</th>
+                                <th>Keterangan</th>
+                                <th>Nominal</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="distributionsList"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- MACHINES PANEL -->
+            <div id="machinesPanel" class="panel">
+                <h2><i class="fas fa-microchip"></i> Status Mesin</h2>
+                <div class="filters"><select id="filterMachineStatus" onchange="filterMachines()"><option value="all">🚀 Semua Mesin</option><option value="active">🟢 Aktif</option><option value="online">🟡 Online</option><option value="offline">⚪ Offline</option></select><button class="refresh-btn" onclick="loadMachines()"><i class="fas fa-sync-alt"></i> Refresh</button></div>
+                <div class="machine-grid" id="machinesList"><div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Memuat data mesin...</p></div></div>
+            </div>
+            
+            <!-- MERCHANTS PANEL -->
+            <div id="merchantsPanel" class="panel">
+                <h2><i class="fas fa-store"></i> Manajemen Merchant</h2>
+                <div class="filters"><input type="text" id="searchMerchant" placeholder="Cari nama toko..." onkeyup="filterMerchants()"><select id="filterMerchantStatus" onchange="filterMerchants()"><option value="all">📋 Semua Status</option><option value="active">🟢 Aktif</option><option value="pending">🟡 Pending</option><option value="inactive">⚪ Nonaktif</option></select><button class="btn btn-success" onclick="openAddMerchantModal()"><i class="fas fa-plus"></i> Tambah Merchant</button></div>
+                <div class="merchant-grid" id="merchantsList"><div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Memuat data merchant...</p></div></div>
+            </div>
+            
+            <!-- USERS PANEL -->
+            <div id="usersPanel" class="panel">
+                <h2><i class="fas fa-users"></i> Daftar Pengguna</h2>
+                <div class="filters"><input type="text" id="searchUser" placeholder="Cari nomor HP..." onkeyup="filterUsers()"></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>No. HP</th><th>Botol Saat Ini</th><th>Saldo Saat Ini</th><th>Total Donasi</th><th>Terdaftar</th></tr>
+                        </thead>
+                        <tbody id="usersList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODALS -->
+    <div class="modal-overlay" id="mustahik-modal"><div class="modal"><div class="modal-header"><h3><i class="fas fa-user-plus"></i> Tambah Mustahik (Penerima Manfaat)</h3><button class="close-modal" onclick="closeMustahikModal()">&times;</button></div><div class="modal-body"><input type="hidden" id="edit-mustahik-id"><div class="form-group"><label>Nama Lengkap</label><input type="text" id="mustahik-nama" placeholder="Nama penerima manfaat"></div><div class="form-group"><label>Kategori Asnaf</label><select id="mustahik-kategori"><option value="fakir">😔 Fakir - Tidak memiliki apa-apa</option><option value="miskin">😟 Miskin - Kurang kebutuhan dasar</option><option value="amil">👨‍💼 Amil - Pengelola zakat</option><option value="muallaf">🕌 Muallaf - Baru masuk Islam</option><option value="riqab">🔓 Riqab - Membebaskan budak</option><option value="gharim">💳 Gharim - Berhutang kebutuhan halal</option><option value="fisabilillah">⚔️ Fisabilillah - Perjuangan di jalan Allah</option><option value="ibnusabil">🚶 Ibnu Sabil - Musafir kehabisan bekal</option></select></div><div class="form-group"><label>No HP / Kontak</label><input type="text" id="mustahik-kontak" placeholder="08123456789"></div><div class="form-group"><label>Alamat</label><textarea id="mustahik-alamat" rows="2" placeholder="Alamat lengkap"></textarea></div><div class="form-group"><label>Keterangan / Kebutuhan</label><textarea id="mustahik-keterangan" rows="2" placeholder="Deskripsi kebutuhan"></textarea></div></div><div class="modal-footer" style="display: flex; gap: 10px; margin-top: 20px;"><button class="btn-success" style="flex: 2; padding: 14px;" onclick="saveMustahik()"><i class="fas fa-save"></i> SIMPAN</button><button class="btn-danger" style="flex: 1; padding: 14px;" onclick="closeMustahikModal()">BATAL</button></div></div></div>
+    
+    <div class="modal-overlay" id="distribusi-modal"><div class="modal"><div class="modal-header"><h3><i class="fas fa-truck"></i> Salurkan Dana ke Mustahik</h3><button class="close-modal" onclick="closeDistribusiModal()">&times;</button></div><div class="modal-body"><input type="hidden" id="distribusi-mustahik-id"><div class="form-group"><label>Nama Mustahik</label><input type="text" id="distribusi-nama" readonly style="background:#f5f5f5"></div><div class="form-group"><label>Kategori Asnaf</label><input type="text" id="distribusi-kategori" readonly style="background:#f5f5f5"></div><div class="form-group"><label>Nominal Penyaluran (Rp)</label><input type="number" id="distribusi-nominal" placeholder="Masukkan nominal" min="1000"></div><div class="form-group"><label>Keterangan Penyaluran</label><textarea id="distribusi-keterangan" rows="2" placeholder="Contoh: Bantuan sembako, biaya pendidikan, dll"></textarea></div></div><div class="modal-footer" style="display: flex; gap: 10px; margin-top: 20px;"><button class="btn-success" style="flex: 2; padding: 14px;" onclick="saveDistribusi()"><i class="fas fa-check-circle"></i> SALURKAN</button><button class="btn-danger" style="flex: 1; padding: 14px;" onclick="closeDistribusiModal()">BATAL</button></div></div></div>
+
+    <script>
+        // ==================== FIREBASE SETUP ====================
+        const firebaseConfig = { databaseURL: "https://re-coin-magelang-2026-default-rtdb.asia-southeast1.firebasedatabase.app" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        // ==================== GLOBAL VARIABLES ====================
+        const HARGA_PER_BOTOL = 50;
+        const ADMIN_USERNAME = "admin";
+        const ADMIN_PASSWORD = "admin123";
+        
+        // Data Asnaf (8 Golongan)
+        const ASNAF_LIST = [
+            { id: 'fakir', name: 'Fakir', icon: '😔', desc: 'Orang yang hampir tidak memiliki apa-apa sehingga tidak mampu memenuhi kebutuhan pokok', color: '#636e72' },
+            { id: 'miskin', name: 'Miskin', icon: '😟', desc: 'Orang yang memiliki harta namun masih kurang untuk memenuhi kebutuhan dasar', color: '#e84393' },
+            { id: 'amil', name: 'Amil', icon: '👨‍💼', desc: 'Pengelola zakat/sedekah', color: '#6c5ce7' },
+            { id: 'muallaf', name: 'Muallaf', icon: '🕌', desc: 'Orang yang baru masuk Islam dan membutuhkan penguatan iman', color: '#00cec9' },
+            { id: 'riqab', name: 'Riqab (Budak)', icon: '🔓', desc: 'Membebaskan budak/hamba sahaya (konteks modern: korban human trafficking)', color: '#d63031' },
+            { id: 'gharim', name: 'Gharim (Berhutang)', icon: '💳', desc: 'Orang yang memiliki hutang untuk kebutuhan halal', color: '#fdcb6e' },
+            { id: 'fisabilillah', name: 'Fisabilillah', icon: '⚔️', desc: 'Orang yang berjuang di jalan Allah (pendidikan, dakwah, pembangunan masjid)', color: '#00b894' },
+            { id: 'ibnusabil', name: 'Ibnu Sabil', icon: '🚶', desc: 'Musafir yang kehabisan bekal dalam perjalanan', color: '#0984e3' }
+        ];
+        
+        let allUsers = [], allMerchants = [], allMachines = [];
+        let allDonations = [];      // Data donasi dari user
+        let allMustahik = [];       // Data penerima manfaat
+        let allDistributions = [];   // Data penyaluran dana
+        
+        let asnafChart = null, donasiTrendChart = null;
+        
+        // ==================== AUTHENTICATION ====================
+        function adminLogin() {
+            if (document.getElementById('admin-username').value === ADMIN_USERNAME && document.getElementById('admin-password').value === ADMIN_PASSWORD) {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('dashboard-page').style.display = 'block';
+                document.getElementById('admin-avatar').innerHTML = 'A';
+                loadAllData();
+                setupListeners();
+                showNotification('Selamat datang, Admin!');
+            } else showNotification('Username atau password salah!', 'error');
+        }
+        
+        function adminLogout() {
+            document.getElementById('dashboard-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+            showNotification('Anda telah logout');
+        }
+        
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = 'notification' + (type === 'error' ? ' warning' : '');
+            notif.innerHTML = message;
+            document.getElementById('notification').innerHTML = '';
+            document.getElementById('notification').appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+        
+        function formatRupiah(angka) { return 'Rp ' + (angka || 0).toLocaleString('id-ID'); }
+        
+        // ==================== PANEL NAVIGATION ====================
+        function showPanel(panelName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+            if(event && event.target.closest('.tab-btn')) event.target.closest('.tab-btn').classList.add('active');
+            
+            const panels = { 
+                dashboard:'dashboardPanel', sedekah:'sedekahPanel', donations:'donationsPanel', 
+                distributions:'distributionsPanel', machines:'machinesPanel', 
+                merchants:'merchantsPanel', users:'usersPanel' 
+            };
+            if(panels[panelName]) document.getElementById(panels[panelName]).classList.add('active');
+            
+            if(panelName === 'dashboard') loadDashboardCharts();
+            else if(panelName === 'sedekah') loadSedekahData();
+            else if(panelName === 'donations') loadDonations();
+            else if(panelName === 'distributions') loadDistributions();
+            else if(panelName === 'machines') loadMachines();
+            else if(panelName === 'merchants') loadMerchants();
+            else if(panelName === 'users') loadUsers();
+        }
+        
+        // ==================== LOAD DATA FUNCTIONS ====================
+        function loadAllData() { 
+            loadUsers(); 
+            loadMerchants(); 
+            loadMachines(); 
+            loadDonations();
+            loadMustahik();
+            loadDistributions();
+        }
+        
+        function loadDashboardCharts() {
+            updateAsnafChart();
+            updateDonasiTrendChart();
+        }
+        
+        // ==================== DONATIONS (Donasi dari User) ====================
+        function loadDonations() {
+            db.ref('/donations').once('value', (snap) => {
+                const donations = snap.val() || {};
+                allDonations = [];
+                let totalAmount = 0;
+                let uniqueDonatur = new Set();
+                
+                for(let userId in donations) {
+                    for(let timestamp in donations[userId]) {
+                        const item = donations[userId][timestamp];
+                        allDonations.push({
+                            id: timestamp,
+                            userId: userId,
+                            timestamp: parseInt(timestamp),
+                            asnaf: item.asnaf || 'fakir',
+                            amount: item.amount || 0,
+                            doa: item.doa || '',
+                            status: item.status || 'pending'
+                        });
+                        totalAmount += item.amount || 0;
+                        uniqueDonatur.add(userId);
+                    }
+                }
+                allDonations.sort((a,b) => b.timestamp - a.timestamp);
+                
+                document.getElementById('donasiTotalAmount').innerHTML = formatRupiah(totalAmount);
+                document.getElementById('donasiTotalDonatur').innerText = uniqueDonatur.size;
+                document.getElementById('donasiTotalEvents').innerText = allDonations.length;
+                document.getElementById('totalDonasi').innerHTML = formatRupiah(totalAmount);
+                document.getElementById('totalDonatur').innerText = uniqueDonatur.size;
+                
+                displayDonations();
+                updateAsnafChart();
+                updateDonasiTrendChart();
+                updateSedekahStats();
+            });
+        }
+        
+        function displayDonations() {
+            let filtered = [...allDonations];
+            const search = document.getElementById('searchDonasi')?.value.toLowerCase();
+            if(search) filtered = filtered.filter(d => d.userId?.toLowerCase().includes(search));
+            
+            const asnafFilter = document.getElementById('filterDonasiAsnaf')?.value;
+            if(asnafFilter && asnafFilter !== 'all') filtered = filtered.filter(d => d.asnaf === asnafFilter);
+            
+            const startDate = document.getElementById('donasiStartDate')?.value;
+            if(startDate) filtered = filtered.filter(d => d.timestamp >= new Date(startDate).setHours(0,0,0,0));
+            
+            const endDate = document.getElementById('donasiEndDate')?.value;
+            if(endDate) filtered = filtered.filter(d => d.timestamp <= new Date(endDate).setHours(23,59,59,999));
+            
+            const tbody = document.getElementById('donationsList');
+            if(filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">Tidak ada data donasi</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            filtered.slice(0, 200).forEach(d => {
+                const asnaf = ASNAF_LIST.find(a => a.id === d.asnaf) || ASNAF_LIST[0];
+                html += `<tr>
+                    <td>${new Date(d.timestamp).toLocaleString('id-ID')}</td>
+                    <td>${d.userId}</td>
+                    <td><span class="badge ${getBadgeClass(d.asnaf)}">${asnaf.icon} ${asnaf.name}</span></td>
+                    <td class="rupiah">${formatRupiah(d.amount)}</td>
+                    <td>${d.doa || '-'}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+        
+        function getBadgeClass(asnafId) {
+            const classes = {
+                'fakir': 'badge-fakir', 'miskin': 'badge-miskin', 'amil': 'badge-amil',
+                'muallaf': 'badge-muallaf', 'riqab': 'badge-riqab', 'gharim': 'badge-gharim',
+                'fisabilillah': 'badge-fisabilillah', 'ibnusabil': 'badge-ibnusabil'
+            };
+            return classes[asnafId] || 'badge-secondary';
+        }
+        
+        function filterDonasi() { displayDonations(); }
+        function resetDonasiFilter() {
+            document.getElementById('searchDonasi').value = '';
+            document.getElementById('filterDonasiAsnaf').value = 'all';
+            document.getElementById('donasiStartDate').value = '';
+            document.getElementById('donasiEndDate').value = '';
+            displayDonations();
+        }
+        
+        // ==================== MUSTAHIK (Penerima Manfaat) ====================
+        function loadMustahik() {
+            db.ref('/mustahik').once('value', (snap) => {
+                const mustahik = snap.val() || {};
+                allMustahik = [];
+                for(let id in mustahik) {
+                    allMustahik.push({ id, ...mustahik[id] });
+                }
+                document.getElementById('totalMustahik').innerText = allMustahik.length;
+                displayAsnafGrid();
+            });
+        }
+        
+        function displayAsnafGrid() {
+            const container = document.getElementById('asnafGrid');
+            if(!container) return;
+            
+            // Hitung statistik per asnaf dari donasi
+            const asnafStats = {};
+            ASNAF_LIST.forEach(asnaf => {
+                asnafStats[asnaf.id] = {
+                    totalDonasi: 0,
+                    donaturCount: new Set(),
+                    mustahikCount: allMustahik.filter(m => m.kategori === asnaf.id).length,
+                    tersalurkan: 0
+                };
+            });
+            
+            // Hitung dari donasi
+            allDonations.forEach(d => {
+                if(asnafStats[d.asnaf]) {
+                    asnafStats[d.asnaf].totalDonasi += d.amount;
+                    asnafStats[d.asnaf].donaturCount.add(d.userId);
+                }
+            });
+            
+            // Hitung dari distribusi
+            allDistributions.forEach(dist => {
+                if(asnafStats[dist.asnaf]) {
+                    asnafStats[dist.asnaf].tersalurkan += dist.amount || 0;
+                }
+            });
+            
+            let html = '';
+            ASNAF_LIST.forEach(asnaf => {
+                const stats = asnafStats[asnaf.id];
+                const totalDonasi = stats.totalDonasi;
+                const donaturCount = stats.donaturCount.size;
+                const mustahikCount = stats.mustahikCount;
+                const tersalurkan = stats.tersalurkan;
+                const sisaDana = totalDonasi - tersalurkan;
+                const progressPercent = totalDonasi > 0 ? (tersalurkan / totalDonasi * 100) : 0;
+                
+                html += `
+                    <div class="asnaf-card ${asnaf.id}" onclick="showMustahikList('${asnaf.id}')">
+                        <div class="asnaf-header">
+                            <span class="asnaf-icon">${asnaf.icon}</span>
+                            <span class="asnaf-name">${asnaf.name}</span>
+                        </div>
+                        <div class="asnaf-desc">${asnaf.desc}</div>
+                        <div class="asnaf-stats">
+                            <span class="asnaf-donatur"><i class="fas fa-users"></i> ${donaturCount} donatur</span>
+                            <span class="asnaf-total">${formatRupiah(totalDonasi)}</span>
+                        </div>
+                        <div class="asnaf-stats" style="border-top: none; padding-top: 0;">
+                            <span><i class="fas fa-hand-holding-heart"></i> Mustahik: ${mustahikCount} org</span>
+                            <span><i class="fas fa-check-circle"></i> Tersalur: ${formatRupiah(tersalurkan)}</span>
+                        </div>
+                        <div class="asnaf-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progressPercent}%; background: ${asnaf.color}"></div>
+                            </div>
+                            <div style="font-size: 11px; margin-top: 5px;">Sisa dana: ${formatRupiah(sisaDana)}</div>
+                        </div>
+                        <button class="btn-distribute" onclick="event.stopPropagation(); openDistribusiByAsnaf('${asnaf.id}')">
+                            <i class="fas fa-truck"></i> Salurkan ke Mustahik
+                        </button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        
+        function showMustahikList(asnafId) {
+            const asnaf = ASNAF_LIST.find(a => a.id === asnafId);
+            const mustahikList = allMustahik.filter(m => m.kategori === asnafId);
+            
+            let message = `📋 Daftar Mustahik - ${asnaf.icon} ${asnaf.name}\n\n`;
+            if(mustahikList.length === 0) {
+                message += "Belum ada mustahik terdaftar.\nKlik 'Tambah Mustahik' untuk menambahkan.";
+            } else {
+                mustahikList.forEach((m, idx) => {
+                    message += `${idx+1}. ${m.nama}\n   📞 ${m.kontak || '-'}\n   📍 ${m.alamat || '-'}\n`;
+                    if(m.keterangan) message += `   📝 ${m.keterangan}\n`;
+                    message += `\n`;
+                });
+            }
+            alert(message);
+        }
+        
+        function openDistribusiByAsnaf(asnafId) {
+            const asnaf = ASNAF_LIST.find(a => a.id === asnafId);
+            const mustahikList = allMustahik.filter(m => m.kategori === asnafId);
+            
+            if(mustahikList.length === 0) {
+                showNotification(`Belum ada mustahik untuk kategori ${asnaf.name}. Tambahkan dulu!`, 'error');
+                showTambahMustahikModal(asnafId);
+                return;
+            }
+            
+            // Buat select untuk memilih mustahik
+            const mustahikOptions = mustahikList.map(m => `<option value="${m.id}">${m.nama} - ${m.kontak || 'no kontak'}</option>`).join('');
+            const modalContent = `
+                <div class="modal" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h3><i class="fas fa-truck"></i> Salurkan Dana - ${asnaf.icon} ${asnaf.name}</h3>
+                        <button class="close-modal" onclick="closeCustomModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>Pilih Mustahik</label>
+                            <select id="custom-mustahik-select">${mustahikOptions}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nominal Penyaluran (Rp)</label>
+                            <input type="number" id="custom-nominal" placeholder="Masukkan nominal" min="1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Keterangan Penyaluran</label>
+                            <textarea id="custom-keterangan" rows="2" placeholder="Contoh: Bantuan sembako, biaya pendidikan, dll"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn-success" style="flex: 2; padding: 14px;" onclick="saveCustomDistribusi('${asnafId}')"><i class="fas fa-check-circle"></i> SALURKAN</button>
+                        <button class="btn-danger" style="flex: 1; padding: 14px;" onclick="closeCustomModal()">BATAL</button>
+                    </div>
+                </div>
+            `;
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.id = 'custom-modal-overlay';
+            overlay.style.display = 'flex';
+            overlay.innerHTML = modalContent;
+            document.body.appendChild(overlay);
+        }
+        
+        function saveCustomDistribusi(asnafId) {
+            const mustahikId = document.getElementById('custom-mustahik-select')?.value;
+            const nominal = parseInt(document.getElementById('custom-nominal')?.value);
+            const keterangan = document.getElementById('custom-keterangan')?.value;
+            
+            if(!nominal || nominal < 1000) {
+                showNotification('Nominal minimal Rp 1.000', 'error');
+                return;
+            }
+            
+            const mustahik = allMustahik.find(m => m.id === mustahikId);
+            if(!mustahik) {
+                showNotification('Mustahik tidak ditemukan', 'error');
+                return;
+            }
+            
+            const distribusiData = {
+                mustahik_id: mustahikId,
+                mustahik_nama: mustahik.nama,
+                asnaf: asnafId,
+                amount: nominal,
+                keterangan: keterangan || '-',
+                timestamp: Date.now(),
+                status: 'distributed',
+                distributed_by: 'admin'
+            };
+            
+            db.ref('/distributions').push(distribusiData).then(() => {
+                showNotification(`Dana ${formatRupiah(nominal)} berhasil disalurkan ke ${mustahik.nama}`, 'success');
+                closeCustomModal();
+                loadDistributions();
+                loadMustahik();
+                loadDonations();
+            }).catch(e => showNotification('Error: ' + e.message, 'error'));
+        }
+        
+        function closeCustomModal() {
+            const modal = document.getElementById('custom-modal-overlay');
+            if(modal) modal.remove();
+        }
+        
+        function showTambahMustahikModal(preSelectedAsnaf = null) {
+            document.getElementById('mustahik-modal').style.display = 'flex';
+            document.getElementById('edit-mustahik-id').value = '';
+            document.getElementById('mustahik-nama').value = '';
+            document.getElementById('mustahik-kontak').value = '';
+            document.getElementById('mustahik-alamat').value = '';
+            document.getElementById('mustahik-keterangan').value = '';
+            if(preSelectedAsnaf) {
+                document.getElementById('mustahik-kategori').value = preSelectedAsnaf;
+            }
+        }
+        
+        function closeMustahikModal() { document.getElementById('mustahik-modal').style.display = 'none'; }
+        
+        function saveMustahik() {
+            const id = document.getElementById('edit-mustahik-id').value;
+            const data = {
+                nama: document.getElementById('mustahik-nama').value,
+                kategori: document.getElementById('mustahik-kategori').value,
+                kontak: document.getElementById('mustahik-kontak').value,
+                alamat: document.getElementById('mustahik-alamat').value,
+                keterangan: document.getElementById('mustahik-keterangan').value,
+                created_at: Date.now()
+            };
+            
+            if(!data.nama) {
+                showNotification('Nama mustahik wajib diisi!', 'error');
+                return;
+            }
+            
+            if(id) {
+                db.ref('/mustahik/' + id).update(data).then(() => {
+                    showNotification('Mustahik berhasil diupdate', 'success');
+                    closeMustahikModal();
+                    loadMustahik();
+                });
+            } else {
+                db.ref('/mustahik').push(data).then(() => {
+                    showNotification('Mustahik berhasil ditambahkan', 'success');
+                    closeMustahikModal();
+                    loadMustahik();
+                });
+            }
+        }
+        
+        // ==================== DISTRIBUTIONS ====================
+        function loadDistributions() {
+            db.ref('/distributions').once('value', (snap) => {
+                const distributions = snap.val() || {};
+                allDistributions = [];
+                let totalTersalurkan = 0;
+                
+                for(let id in distributions) {
+                    const dist = distributions[id];
+                    allDistributions.push({ id, ...dist });
+                    totalTersalurkan += dist.amount || 0;
+                }
+                allDistributions.sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+                
+                document.getElementById('totalTersalurkan').innerHTML = formatRupiah(totalTersalurkan);
+                displayDistributions();
+                updateSedekahStats();
+                displayAsnafGrid();
+            });
+        }
+        
+        function displayDistributions() {
+            const filterAsnaf = document.getElementById('filterDistribusiAsnaf')?.value;
+            let filtered = [...allDistributions];
+            if(filterAsnaf && filterAsnaf !== 'all') {
+                filtered = filtered.filter(d => d.asnaf === filterAsnaf);
+            }
+            
+            const tbody = document.getElementById('distributionsList');
+            if(filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center">Tidak ada data penyaluran</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            filtered.forEach(dist => {
+                const asnaf = ASNAF_LIST.find(a => a.id === dist.asnaf) || ASNAF_LIST[0];
+                html += `<tr>
+                    <td>${dist.timestamp ? new Date(dist.timestamp).toLocaleString('id-ID') : '-'}</td>
+                    <td>${dist.mustahik_nama || '-'}</td>
+                    <td><span class="badge ${getBadgeClass(dist.asnaf)}">${asnaf.icon} ${asnaf.name}</span></td>
+                    <td>${dist.keterangan || '-'}</td>
+                    <td class="rupiah">${formatRupiah(dist.amount)}</td>
+                    <td><span class="badge badge-success">Tersalurkan</span></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteDistribusi('${dist.id}')"><i class="fas fa-trash"></i> Hapus</button></td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+        
+        function deleteDistribusi(id) {
+            if(confirm('Hapus data penyaluran ini?')) {
+                db.ref('/distributions/' + id).remove().then(() => {
+                    showNotification('Data penyaluran dihapus', 'success');
+                    loadDistributions();
+                    loadMustahik();
+                });
+            }
+        }
+        
+        function closeDistribusiModal() { document.getElementById('distribusi-modal').style.display = 'none'; }
+        
+        // ==================== CHARTS ====================
+        function updateAsnafChart() {
+            const asnafAmounts = {};
+            ASNAF_LIST.forEach(a => asnafAmounts[a.id] = 0);
+            allDonations.forEach(d => { if(asnafAmounts[d.asnaf] !== undefined) asnafAmounts[d.asnaf] += d.amount; });
+            
+            const ctx = document.getElementById('asnafChart')?.getContext('2d');
+            if(!ctx) return;
+            if(asnafChart) asnafChart.destroy();
+            
+            asnafChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ASNAF_LIST.map(a => `${a.icon} ${a.name}`),
+                    datasets: [{
+                        data: ASNAF_LIST.map(a => asnafAmounts[a.id]),
+                        backgroundColor: ASNAF_LIST.map(a => a.color),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${formatRupiah(ctx.raw)}` } }
+                    }
+                }
+            });
+        }
+        
+        function updateDonasiTrendChart() {
+            const monthlyData = {};
+            allDonations.forEach(d => {
+                const date = new Date(d.timestamp);
+                const monthKey = `${date.getFullYear()}-${date.getMonth()+1}`;
+                const monthName = date.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+                if(!monthlyData[monthKey]) monthlyData[monthKey] = { name: monthName, amount: 0 };
+                monthlyData[monthKey].amount += d.amount;
+            });
+            
+            const sorted = Object.values(monthlyData).slice(-12);
+            const ctx = document.getElementById('donasiTrendChart')?.getContext('2d');
+            if(!ctx) return;
+            if(donasiTrendChart) donasiTrendChart.destroy();
+            
+            donasiTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sorted.map(m => m.name),
+                    datasets: [{
+                        label: 'Total Donasi (Rp)',
+                        data: sorted.map(m => m.amount),
+                        borderColor: '#6c5ce7',
+                        backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: { callbacks: { label: (ctx) => formatRupiah(ctx.raw) } } }
+                }
+            });
+        }
+        
+        function updateSedekahStats() {
+            const totalDonasi = allDonations.reduce((s,d) => s + d.amount, 0);
+            const totalTersalurkan = allDistributions.reduce((s,d) => s + d.amount, 0);
+            document.getElementById('totalDonasi').innerHTML = formatRupiah(totalDonasi);
+            document.getElementById('totalTersalurkan').innerHTML = formatRupiah(totalTersalurkan);
+        }
+        
+        function loadSedekahData() {
+            loadMustahik();
+            loadDonations();
+            loadDistributions();
+        }
+        
+        function refreshSedekahData() {
+            loadSedekahData();
+            showNotification('Data ZISWAF berhasil direfresh', 'success');
+        }
+        
+        // ==================== EXPORT FUNCTIONS ====================
+        function exportZISWAFReport() {
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('landscape');
+                
+                doc.setFontSize(16);
+                doc.setTextColor(108, 92, 231);
+                doc.text('LAPORAN ZISWAF - 8 GOLONGAN ASNAF', 14, 20);
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Tanggal Export: ${new Date().toLocaleString('id-ID')}`, 14, 30);
+                
+                const totalDonasi = allDonations.reduce((s,d) => s + d.amount, 0);
+                const totalTersalurkan = allDistributions.reduce((s,d) => s + d.amount, 0);
+                
+                doc.text(`Total Donasi Masuk: ${formatRupiah(totalDonasi)}`, 14, 40);
+                doc.text(`Total Tersalurkan: ${formatRupiah(totalTersalurkan)}`, 14, 47);
+                doc.text(`Total Mustahik: ${allMustahik.length} orang`, 14, 54);
+                
+                // Tabel per Asnaf
+                const tableData = ASNAF_LIST.map(asnaf => {
+                    const donasiAsnaf = allDonations.filter(d => d.asnaf === asnaf.id).reduce((s,d) => s + d.amount, 0);
+                    const tersalurkanAsnaf = allDistributions.filter(d => d.asnaf === asnaf.id).reduce((s,d) => s + d.amount, 0);
+                    const mustahikCount = allMustahik.filter(m => m.kategori === asnaf.id).length;
+                    return [
+                        `${asnaf.icon} ${asnaf.name}`,
+                        formatRupiah(donasiAsnaf),
+                        formatRupiah(tersalurkanAsnaf),
+                        `${mustahikCount} orang`,
+                        `${donasiAsnaf > 0 ? ((tersalurkanAsnaf / donasiAsnaf) * 100).toFixed(1) : 0}%`
+                    ];
+                });
+                
+                doc.autoTable({
+                    startY: 62,
+                    head: [['Asnaf', 'Donasi Masuk', 'Tersalurkan', 'Mustahik', 'Progress']],
+                    body: tableData,
+                    theme: 'striped',
+                    headStyles: { fillColor: [108, 92, 231] },
+                    styles: { fontSize: 9 }
+                });
+                
+                doc.save(`Laporan_ZISWAF_8_Asnaf_${new Date().toISOString().slice(0,10)}.pdf`);
+                showNotification('Laporan ZISWAF berhasil didownload!', 'success');
+            } catch(e) {
+                showNotification('Error: ' + e.message, 'error');
+            }
+        }
+        
+        function exportDistribusiPDF() {
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('landscape');
+                
+                doc.setFontSize(16);
+                doc.text('LAPORAN PENYALURAN DANA ZISWAF', 14, 20);
+                doc.setFontSize(10);
+                doc.text(`Tanggal Export: ${new Date().toLocaleString('id-ID')}`, 14, 30);
+                
+                const tableData = allDistributions.slice(0, 300).map(d => {
+                    const asnaf = ASNAF_LIST.find(a => a.id === d.asnaf) || ASNAF_LIST[0];
+                    return [
+                        new Date(d.timestamp).toLocaleDateString('id-ID'),
+                        d.mustahik_nama || '-',
+                        `${asnaf.icon} ${asnaf.name}`,
+                        d.keterangan || '-',
+                        formatRupiah(d.amount)
+                    ];
+                });
+                
+                doc.autoTable({
+                    startY: 40,
+                    head: [['Tanggal', 'Mustahik', 'Asnaf', 'Keterangan', 'Nominal']],
+                    body: tableData,
+                    theme: 'striped',
+                    headStyles: { fillColor: [0, 184, 148] },
+                    styles: { fontSize: 8 }
+                });
+                
+                doc.save(`Laporan_Penyaluran_ZISWAF_${new Date().toISOString().slice(0,10)}.pdf`);
+                showNotification('Laporan penyaluran berhasil didownload!', 'success');
+            } catch(e) {
+                showNotification('Error: ' + e.message, 'error');
+            }
+        }
+        
+        // ==================== USERS, MERCHANTS, MACHINES (Existing Functions Simplified) ====================
+        function loadUsers() {
+            db.ref('/accounts').once('value', (snap) => {
+                allUsers = [];
+                for(let id in snap.val()||{}) { 
+                    let u = snap.val()[id]; 
+                    const userDonasi = allDonations.filter(d => d.userId === id).reduce((s,d) => s + d.amount, 0);
+                    allUsers.push({ id, botol: u.botol||0, saldo: (u.botol||0)*HARGA_PER_BOTOL, donasi: userDonasi, created_at: u.created_at||0 }); 
+                }
+                document.getElementById('totalUsers').innerText = allUsers.length;
+                displayUsers();
+            });
+        }
+        
+        function displayUsers() {
+            let search = document.getElementById('searchUser')?.value.toLowerCase() || '';
+            let filtered = allUsers.filter(u => !search || u.id.includes(search));
+            let html = '';
+            filtered.forEach(u => { 
+                html += `<tr>
+                    <td>${u.id}</td>
+                    <td>${u.botol} botol</td>
+                    <td class="rupiah">${formatRupiah(u.saldo)}</td>
+                    <td class="rupiah">${formatRupiah(u.donasi)}</td>
+                    <td>${u.created_at?new Date(u.created_at).toLocaleDateString('id-ID'):'-'}</td>
+                </tr>`; 
+            });
+            document.getElementById('usersList').innerHTML = html || '<tr><td colspan="5" style="text-align:center">Tidak ada user</td></tr>';
+        }
+        
+        function filterUsers() { displayUsers(); }
+        
+        function loadMerchants() {
+            db.ref('/merchants').once('value', (snap) => {
+                allMerchants = []; let totalSaldo = 0;
+                for(let id in snap.val()||{}) { let m = snap.val()[id]; totalSaldo += m.saldo||0; allMerchants.push({ id, ...m }); }
+                document.getElementById('totalMerchants').innerText = allMerchants.length;
+                displayMerchants();
+            });
+        }
+        
+        function displayMerchants() {
+            let search = document.getElementById('searchMerchant')?.value.toLowerCase() || '';
+            let status = document.getElementById('filterMerchantStatus')?.value || 'all';
+            let filtered = allMerchants.filter(m => (!search || m.nama_toko?.toLowerCase().includes(search) || m.phone?.includes(search)) && (status === 'all' || m.status === status));
+            let html = '';
+            filtered.forEach(m => {
+                let statusClass = m.status === 'active' ? 'badge-success' : (m.status === 'pending' ? 'badge-warning' : 'badge-secondary');
+                let statusText = m.status === 'active' ? 'Aktif' : (m.status === 'pending' ? 'Pending' : 'Nonaktif');
+                html += `<div class="merchant-card"><div class="merchant-header"><span class="merchant-name">${m.nama_toko||'Toko'}</span><span class="badge ${statusClass}">${statusText}</span></div><div><i class="fas fa-user"></i> ${m.nama_pemilik||'-'}</div><div><i class="fas fa-wallet"></i> Saldo: ${formatRupiah(m.saldo||0)}</div></div>`;
+            });
+            document.getElementById('merchantsList').innerHTML = html || '<div class="loading">Tidak ada merchant</div>';
+        }
+        
+        function filterMerchants() { displayMerchants(); }
+        function openAddMerchantModal() { showNotification('Fitur tambah merchant bisa dikembangkan lebih lanjut', 'warning'); }
+        
+        function loadMachines() {
+            db.ref('/').once('value', (snap) => {
+                const data = snap.val() || {};
+                allMachines = [];
+                let active = 0;
+                for(let key in data) if(key.startsWith('mesin')) {
+                    const m = data[key];
+                    if(m.active_user?.id) active++;
+                    allMachines.push({ id:key, ...m });
+                }
+                document.getElementById('activeMachines').innerText = active;
+                displayMachines();
+            });
+        }
+        
+        function displayMachines() {
+            let html = '';
+            allMachines.forEach(m => {
+                let status = m.active_user?.id ? '<span class="badge badge-success">🟢 Aktif</span>' : '<span class="badge badge-secondary">⚪ Tidak Aktif</span>';
+                html += `<div class="machine-card"><div class="machine-header"><span class="machine-name">${m.id}</span>${status}</div>${m.active_user?.id ? `<div>👤 ${m.active_user.id}</div>` : ''}</div>`;
+            });
+            document.getElementById('machinesList').innerHTML = html || '<div class="loading">Tidak ada mesin</div>';
+        }
+        
+        function filterMachines() { displayMachines(); }
+        
+        // ==================== LISTENERS ====================
+        function setupListeners() {
+            db.ref('/donations').on('child_added', () => { loadDonations(); });
+            db.ref('/distributions').on('child_added', () => { loadDistributions(); showNotification('📢 Ada penyaluran dana baru!', 'warning'); });
+        }
+        
+        // ==================== INIT ====================
+        window.onload = function() { 
+            adminLogin();
+        };
+    </script>
+</body>
+</html>
